@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>[CLASSIFIED] SCP Vehicle Containment</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --scp-black: #0a0a0a;
+            --scp-dark: #1a1a1a;
+            --scp-gray: #2a2a2a;
+            --scp-light-gray: #666;
+            --scp-white: #e8e8e8;
+            --scp-red: #dc143c;
+            --scp-yellow: #ffcc00;
+            --scp-green: #00ff00;
+            --border-color: #444;
+        }
+
+        body {
+            font-family: 'Courier Prime', monospace;
+            background: var(--scp-black);
+            color: var(--scp-white);
+            line-height: 1.6;
+            position: relative;
+        }
+
+        /* SCP Scan Lines Effect (subtle) */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(255, 255, 255, 0.01) 2px,
+                    rgba(255, 255, 255, 0.01) 4px
+                );
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* --- HEADER --- */
+        header {
+            background: var(--scp-dark);
+            border-bottom: 3px solid var(--scp-red);
+            padding: 20px 40px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        #logo {
+            width: 60px;
+            height: 60px;
+            border: 2px solid var(--scp-red);
+            filter: grayscale(100%) contrast(120%);
+        }
+
+        #tieude {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 1.8rem;
+            color: var(--scp-white);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        #tieude::before {
+            content: "[";
+            color: var(--scp-red);
+        }
+
+        #tieude::after {
+            content: "]";
+            color: var(--scp-red);
+        }
+
+        .status-bar {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .status-item {
+            background: var(--scp-gray);
+            border: 1px solid var(--border-color);
+            padding: 8px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Share Tech Mono', monospace;
+            position: relative;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .status-item:hover {
+            border-color: var(--scp-red);
+        }
+
+        .status-item i {
+            color: var(--scp-yellow);
+        }
+
+        #cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--scp-red);
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        /* --- MAIN CONTENT --- */
+        .classification-header {
+            text-align: center;
+            padding: 30px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 30px;
+        }
+
+        .classification-header h2 {
+            font-family: 'Share Tech Mono', monospace;
+            color: var(--scp-red);
+            font-size: 1.5rem;
+            letter-spacing: 5px;
+            margin-bottom: 10px;
+        }
+
+        .doc-number {
+            color: var(--scp-light-gray);
+            font-size: 0.9rem;
+        }
+
+        main {
+            padding: 0 40px 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        #KhungSanPham {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+        }
+
+        .SanPham {
+            background: var(--scp-dark);
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .SanPham:hover {
+            transform: translateY(-5px);
+            border-color: var(--scp-red);
+        }
+
+        .scp-label {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(220, 20, 60, 0.9);
+            color: white;
+            padding: 3px 8px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            z-index: 10;
+            letter-spacing: 1px;
+        }
+
+        .hinh-wrapper {
+            width: 100%;
+            height: 200px;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .hinhsp {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(30%);
+            transition: filter 0.3s;
+        }
+
+        .SanPham:hover .hinhsp {
+            filter: grayscale(0%);
+        }
+
+        .ThongTin {
+            padding: 20px;
+            background: var(--scp-gray);
+        }
+
+        .product-id {
+            font-size: 0.8rem;
+            color: var(--scp-light-gray);
+            margin-bottom: 5px;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        .GiaTien {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--scp-yellow);
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        .GiaTien::before {
+            content: "COST: ";
+            font-size: 0.8rem;
+            color: var(--scp-light-gray);
+        }
+
+        .TenSP {
+            font-size: 1rem;
+            color: var(--scp-white);
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            height: 48px;
+            overflow: hidden;
+        }
+
+        .clearance-level {
+            font-size: 0.75rem;
+            color: var(--scp-red);
+            margin-top: 5px;
+            font-weight: bold;
+        }
+
+        /* Icons hiện ở giữa hình khi hover */
+        .icons {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 200px; /* Same as image height */
+            background-color: rgba(10, 10, 10, 0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .SanPham:hover .icons {
+            opacity: 1;
+        }
+
+        .icons img {
+            width: 45px;
+            height: 45px;
+            cursor: pointer;
+            filter: grayscale(100%);
+            opacity: 0.8;
+            transition: opacity 0.2s, filter 0.2s, transform 0.2s;
+        }
+
+        .icons img:hover {
+            opacity: 1;
+            filter: grayscale(0%);
+            transform: scale(1.1);
+        }
+
+        .icons img.liked {
+            filter: grayscale(0%) sepia(1) hue-rotate(320deg);
+        }
+
+        /* --- MONEY CONTROLS --- */
+        .money-controls {
+            margin: 50px auto;
+            max-width: 600px;
+            padding: 25px;
+            background: var(--scp-dark);
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .control-label {
+            color: var(--scp-red);
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+
+        .money-controls button {
+            background: var(--scp-gray);
+            color: var(--scp-white);
+            border: 1px solid var(--border-color);
+            padding: 10px 25px;
+            margin: 0 10px;
+            font-family: 'Share Tech Mono', monospace;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .money-controls button:hover {
+            background: var(--scp-red);
+            border-color: var(--scp-red);
+        }
+
+        /* --- NOTIFICATION --- */
+        #notification {
+            position: fixed;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--scp-dark);
+            border: 2px solid var(--scp-red);
+            padding: 15px 30px;
+            font-family: 'Share Tech Mono', monospace;
+            font-weight: bold;
+            letter-spacing: 1px;
+            z-index: 2000;
+            transition: top 0.3s;
+            text-transform: uppercase;
+        }
+
+        #notification.show {
+            top: 100px;
+        }
+
+        #notification.success {
+            border-color: var(--scp-green);
+            color: var(--scp-green);
+        }
+
+        #notification.error {
+            border-color: var(--scp-red);
+            color: var(--scp-red);
+        }
+
+        #notification.info {
+            border-color: var(--scp-yellow);
+            color: var(--scp-yellow);
+        }
+
+        #notification::before {
+            content: "[NOTICE] ";
+            color: var(--scp-light-gray);
+        }
+
+        /* --- CART MODAL --- */
+        #modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1500;
+            display: none;
+        }
+
+        #modal-overlay.show {
+            display: block;
+        }
+
+        #cart-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 700px;
+            background: var(--scp-dark);
+            border: 2px solid var(--scp-red);
+            z-index: 1600;
+            display: none;
+        }
+
+        #cart-modal.show {
+            display: block;
+        }
+
+        .cart-header {
+            background: var(--scp-gray);
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--scp-red);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-header h2 {
+            font-family: 'Share Tech Mono', monospace;
+            color: var(--scp-red);
+            font-size: 1.3rem;
+            letter-spacing: 2px;
+        }
+
+        #close-modal-btn {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--scp-red);
+            background: none;
+            border: none;
+            font-weight: bold;
+        }
+
+        #close-modal-btn:hover {
+            color: var(--scp-white);
+        }
+
+        #cart-items-list {
+            list-style: none;
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        #cart-items-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        #cart-items-list::-webkit-scrollbar-track {
+            background: var(--scp-gray);
+        }
+
+        #cart-items-list::-webkit-scrollbar-thumb {
+            background: var(--scp-red);
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--scp-gray);
+            margin-bottom: 10px;
+        }
+
+        .cart-item-img {
+            width: 80px;
+            height: 60px;
+            object-fit: cover;
+            border: 1px solid var(--border-color);
+            filter: grayscale(50%);
+        }
+
+        .cart-item-info {
+            flex-grow: 1;
+        }
+
+        .cart-item-id {
+            font-size: 0.8rem;
+            color: var(--scp-light-gray);
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        .cart-item-name {
+            color: var(--scp-white);
+            font-weight: bold;
+            text-transform: uppercase;
+            margin: 5px 0;
+        }
+
+        .cart-item-price {
+            color: var(--scp-yellow);
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        .cart-item-actions button {
+            background: none;
+            border: 1px solid;
+            padding: 5px 10px;
+            cursor: pointer;
+            margin: 0 5px;
+            font-size: 1rem;
+            transition: background 0.2s;
+        }
+
+        .cart-item-actions .buy-btn {
+            border-color: var(--scp-green);
+            color: var(--scp-green);
+        }
+
+        .cart-item-actions .buy-btn:hover {
+            background: var(--scp-green);
+            color: var(--scp-black);
+        }
+
+        .cart-item-actions .remove-btn {
+            border-color: var(--scp-red);
+            color: var(--scp-red);
+        }
+
+        .cart-item-actions .remove-btn:hover {
+            background: var(--scp-red);
+            color: var(--scp-white);
+        }
+
+        .cart-footer {
+            padding: 20px;
+            border-top: 1px solid var(--scp-red);
+            background: var(--scp-gray);
+        }
+
+        .cart-total {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            text-align: right;
+        }
+
+        .cart-total span {
+            color: var(--scp-yellow);
+            font-weight: bold;
+        }
+
+        .checkout-all-btn {
+            width: 100%;
+            background: var(--scp-red);
+            color: var(--scp-white);
+            border: none;
+            padding: 12px;
+            font-family: 'Share Tech Mono', monospace;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: background 0.2s;
+        }
+
+        .checkout-all-btn:hover {
+            background: darkred;
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 768px) {
+            header {
+                padding: 15px;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            #tieude {
+                font-size: 1.3rem;
+            }
+
+            main {
+                padding: 0 15px 30px;
+            }
+
+            #KhungSanPham {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <img id="logo" src="../Images/Project1/logo.jpg" alt="SCP Logo">
+            <h1 id="tieude">VEHICLE CONTAINMENT</h1>
+        </div>
+        <div class="status-bar">
+            <div class="status-item">
+                <i class="fa-solid fa-wallet"></i>
+                <span id="sotien"></span>
+            </div>
+            <div id="open-cart-btn" class="status-item">
+                <i class="fa-solid fa-cart-shopping"></i>
+                <span id="cart-count">0</span>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="classification-header">
+            <h2>█████ CLASSIFIED █████</h2>
+            <div class="doc-number">DOCUMENT #: TDV-2024-VEH</div>
+        </div>
+
+        <section id="KhungSanPham">
+            <!-- Products will be inserted here -->
+        </section>
+
+        <div class="money-controls">
+            <div class="control-label">[ FINANCIAL CONTROL PANEL ]</div>
+            <button onclick="themtien()">DEPOSIT FUNDS</button>
+            <button onclick="trutien()">WITHDRAW FUNDS</button>
+        </div>
+    </main>
+    
+    <!-- Cart Modal -->
+    <div id="modal-overlay"></div>
+    <div id="cart-modal">
+        <div class="cart-header">
+            <h2>[CONTAINMENT CART]</h2>
+            <button id="close-modal-btn">✕</button>
+        </div>
+        <ul id="cart-items-list"></ul>
+        <div class="cart-footer">
+            <div class="cart-total">TOTAL COST: <span id="cart-total-price"></span></div>
+            <button class="checkout-all-btn" id="checkout-all-btn">AUTHORIZE TRANSACTION</button>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification"></div>
+
+<script>
+(function() {
+    // --- DATA ---
+    const toanboxe = [
+        { "TenSP": "Lamborghini Egoista", "GiaTien": 30000, "hinhsp": "../Images/Project1/hinh1Shop.png", "scpId": "SCP-2085-A" },
+        { "TenSP": "Lamborghini Veneno Roadster", "GiaTien": 40000, "hinhsp": "../Images/Project1/hinh2Shop.png", "scpId": "SCP-2085-B" },
+        { "TenSP": "Lamborghini Veneno Coupe", "GiaTien": 55000, "hinhsp": "../Images/Project1/hinh3Shop.png", "scpId": "SCP-2085-C" },
+        { "TenSP": "2020 Ferrari 488 Pista Spider", "GiaTien": 63000, "hinhsp": "../Images/Project1/hinh4Shop.png", "scpId": "SCP-3041-A" },
+        { "TenSP": "2022 Ferrari SF90 Stradale", "GiaTien": 75000, "hinhsp": "../Images/Project1/hinh5Shop.png", "scpId": "SCP-3041-B" },
+        { "TenSP": "2023 Ferrari 812 Competizione", "GiaTien": 1010000, "hinhsp": "../Images/Project1/hinh6Shop.png", "scpId": "SCP-3041-C" }
+    ];
+
+    // --- STATE ---
+    let giohangItems = [];
+    let sotien = 1000;
+    let likedProducts = new Set();
+
+    // --- DOM ELEMENTS ---
+    const walletElement = document.getElementById("sotien");
+    const cartCountElement = document.getElementById("cart-count");
+    const productGridElement = document.getElementById("KhungSanPham");
+    const notificationElement = document.getElementById("notification");
+    const modalOverlay = document.getElementById("modal-overlay");
+    const cartModal = document.getElementById("cart-modal");
+    const closeModalBtn = document.getElementById("close-modal-btn");
+    const openCartBtn = document.getElementById("open-cart-btn");
+    const cartItemsList = document.getElementById("cart-items-list");
+    const cartTotalPrice = document.getElementById("cart-total-price");
+    const checkoutAllBtn = document.getElementById("checkout-all-btn");
+
+    // --- UTILITIES ---
+    function formatCurrency(amount) {
+        return amount.toLocaleString('vi-VN', { style: 'currency', currency: 'VND' });
+    }
+    
+    function showNotification(message, type = 'info') {
+        notificationElement.textContent = message;
+        notificationElement.className = type;
+        notificationElement.classList.add('show');
+        setTimeout(() => { notificationElement.classList.remove('show'); }, 3000);
+    }
+
+    // --- UI UPDATE ---
+    function updateUI() {
+        walletElement.textContent = formatCurrency(sotien);
+        cartCountElement.textContent = giohangItems.length;
+    }
+
+    // --- RENDER PRODUCTS ---
+    function renderProducts() {
+        let productsHTML = '';
+        toanboxe.forEach((sp, index) => {
+            const isLiked = likedProducts.has(index);
+            const clearanceLevel = sp.GiaTien > 100000 ? "LEVEL 4 REQUIRED" : sp.GiaTien > 50000 ? "LEVEL 3 REQUIRED" : "LEVEL 2 REQUIRED";
+            
+            productsHTML += `
+                <div class="SanPham">
+                    <div class="scp-label">ANOMALOUS</div>
+                    <div class="hinh-wrapper">
+                        <img src="${sp.hinhsp}" class="hinhsp" alt="${sp.TenSP}">
+                        <div class="icons">
+                            <img src="../Images/Project1/button1.png" title="ACQUIRE" data-action="mua" data-id="${index}">
+                            <img src="../Images/Project1/button2.png" title="CONTAIN" data-action="them" data-id="${index}">
+                            <img src="../Images/Project1/${isLiked ? 'button4' : 'button3'}.png" 
+                                 title="MARK" 
+                                 data-action="like" 
+                                 data-id="${index}"
+                                 class="${isLiked ? 'liked' : ''}">
+                            <img src="../Images/Project1/button6.png" title="INSPECT" data-action="chitiet" data-id="${index}">
+                        </div>
+                    </div>
+                    <div class="ThongTin">
+                        <div class="product-id">ITEM #: ${sp.scpId}</div>
+                        <p class="GiaTien">${formatCurrency(sp.GiaTien)}</p>
+                        <h3 class="TenSP">${sp.TenSP}</h3>
+                        <div class="clearance-level">${clearanceLevel}</div>
+                    </div>
+                </div>`;
+        });
+        productGridElement.innerHTML = productsHTML;
+    }
+
+    // --- CART FUNCTIONS ---
+    function openCartModal() {
+        renderCart();
+        modalOverlay.classList.add('show');
+        cartModal.classList.add('show');
+    }
+
+    function closeCartModal() {
+        modalOverlay.classList.remove('show');
+        cartModal.classList.remove('show');
+    }
+
+    function renderCart() {
+        cartItemsList.innerHTML = '';
+        let total = 0;
+        if (giohangItems.length === 0) {
+            cartItemsList.innerHTML = '<li style="text-align: center; padding: 40px; color: #666;">[CART EMPTY - NO ITEMS CONTAINED]</li>';
+        } else {
+            giohangItems.forEach((productIndex, cartIndex) => {
+                const product = toanboxe[productIndex];
+                total += product.GiaTien;
+                cartItemsList.innerHTML += `
+                    <li class="cart-item">
+                        <img src="${product.hinhsp}" class="cart-item-img" alt="${product.TenSP}">
+                        <div class="cart-item-info">
+                            <div class="cart-item-id">ITEM #: ${product.scpId}</div>
+                            <div class="cart-item-name">${product.TenSP}</div>
+                            <div class="cart-item-price">${formatCurrency(product.GiaTien)}</div>
+                        </div>
+                        <div class="cart-item-actions">
+                            <button class="buy-btn" title="ACQUIRE" data-action="buy-from-cart" data-cart-index="${cartIndex}">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            <button class="remove-btn" title="REMOVE" data-action="remove-from-cart" data-cart-index="${cartIndex}">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </li>
+                `;
+            });
+        }
+        cartTotalPrice.textContent = formatCurrency(total);
+    }
+
+    function addToCart(productIndex) {
+        giohangItems.push(productIndex);
+        showNotification(`${toanboxe[productIndex].scpId} CONTAINED`, 'info');
+        updateUI();
+    }
+
+    function buyItem(productIndex) {
+        const product = toanboxe[productIndex];
+        if (sotien >= product.GiaTien) {
+            sotien -= product.GiaTien;
+            showNotification(`${product.scpId} ACQUIRED SUCCESSFULLY`, 'success');
+            return true;
+        } else {
+            const thieu = product.GiaTien - sotien;
+            showNotification(`INSUFFICIENT FUNDS: ${formatCurrency(thieu)} REQUIRED`, 'error');
+            return false;
+        }
+    }
+    
+    function removeFromCart(cartIndex) {
+        const productIndex = giohangItems[cartIndex];
+        giohangItems.splice(cartIndex, 1);
+        showNotification(`${toanboxe[productIndex].scpId} REMOVED`, 'info');
+        renderCart();
+        updateUI();
+    }
+
+    // --- EVENT HANDLERS ---
+    productGridElement.addEventListener('click', function(event) {
+        const target = event.target;
+        const action = target.dataset.action;
+        const id = parseInt(target.dataset.id);
+
+        if (!action) return;
+
+        switch(action) {
+            case 'mua':
+                if (buyItem(id)) {
+                    updateUI();
+                }
+                break;
+            case 'them':
+                addToCart(id);
+                break;
+            case 'like':
+                if (likedProducts.has(id)) {
+                    likedProducts.delete(id);
+                    target.src = "../Images/Project1/button3.png";
+                    target.classList.remove('liked');
+                    showNotification('MARK REMOVED', 'info');
+                } else {
+                    likedProducts.add(id);
+                    target.src = "../Images/Project1/button4.png";
+                    target.classList.add('liked');
+                    showNotification('ITEM MARKED', 'success');
+                }
+                break;
+            case 'chitiet':
+                const links = ["../Images/Project1/xe1.html", "../Images/Project1/xe2.html", "../Images/Project1/xe3.html", 
+                               "../Images/Project1/xe4.html", "../Images/Project1/xe5.html", "../Images/Project1/xe6.html"];
+                if (links[id]) window.location.href = links[id] + "?id=" + id;
+                break;
+        }
+    });
+
+    openCartBtn.addEventListener('click', openCartModal);
+    closeModalBtn.addEventListener('click', closeCartModal);
+    modalOverlay.addEventListener('click', closeCartModal);
+
+    cartItemsList.addEventListener('click', function(event) {
+        const target = event.target.closest('button');
+        if (!target) return;
+        
+        const action = target.dataset.action;
+        const cartIndex = parseInt(target.dataset.cartIndex);
+        
+        if (action === 'remove-from-cart') {
+            removeFromCart(cartIndex);
+        } else if (action === 'buy-from-cart') {
+            const productIndex = giohangItems[cartIndex];
+            if(buyItem(productIndex)) {
+                giohangItems.splice(cartIndex, 1);
+                renderCart();
+                updateUI();
+            }
+        }
+    });
+    
+    checkoutAllBtn.addEventListener('click', function() {
+        if (giohangItems.length === 0) {
+            showNotification('CART EMPTY', 'error');
+            return;
+        }
+
+        const totalCost = giohangItems.reduce((total, index) => total + toanboxe[index].GiaTien, 0);
+
+        if (sotien >= totalCost) {
+            sotien -= totalCost;
+            giohangItems = [];
+            showNotification('TRANSACTION AUTHORIZED', 'success');
+            renderCart();
+            updateUI();
+        } else {
+            const thieu = totalCost - sotien;
+            showNotification(`FUNDS INSUFFICIENT: ${formatCurrency(thieu)}`, 'error');
+        }
+    });
+
+    window.themtien = function() {
+        sotien += 50000;
+        showNotification(`FUNDS DEPOSITED: ${formatCurrency(50000)}`, 'success');
+        updateUI();
+    }
+    
+    window.trutien = function() {
+        if (sotien >= 20000) {
+            sotien -= 20000;
+            showNotification(`FUNDS WITHDRAWN: ${formatCurrency(20000)}`, 'info');
+        } else {
+            showNotification('INSUFFICIENT BALANCE', 'error');
+        }
+        updateUI();
+    }
+
+    renderProducts();
+    updateUI();
+
+})();
+</script>
+</body>
+</html>
